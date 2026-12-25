@@ -8,4 +8,15 @@ function dfPrefetch(){try{if(S.dfPreRun||!S.data||!S.data.dnm||!mtOk())return;va
 </script><script>
 /* 16/11/2026: lỗi hàng NM chỉ ghi số GIỜ làm (8 giờ = 1 công), không ghi số người */
 dfLabHuman=function(t){return dfLab(t).map(function(o){var g=(+o.p||0)*(+o.h||0);return o.n+' '+(g?(Math.round(g*100)/100)+' giờ = ':'')+o.c+' công × '+vnd(dfPrice('Công',o.n)||o.g)+' đ';}).join('\n');};
+</script>
+<script>
+/* 25/12/2026: Mốc bàn giao – hiện theo DÃY căn (thay danh sách từng căn) */
+renderBG=function(){var el=$('bgList');if(!el)return;var gs=bgGroups(),rs=rows()||[];if(!gs.length||!rs.length){el.innerHTML='<div class="empty">Chưa đặt mốc bàn giao.</div>';return;}
+var dOf=function(u){var g=gs.filter(function(x){return u>=x.a&&u<=x.b;});return g.length?g[g.length-1].d:'';};
+el.innerHTML=rs.map(function(r){var us=range(r[1],r[2]),ds=us.map(dOf).filter(Boolean).sort();if(!ds.length)return '';
+var d1=ds[0],d2=ds[ds.length-1],w=weights(us,true),p=w.tot?w.done/w.tot:0,left=diffDays(today(),d2),late=0,last='';
+us.forEach(function(u){var du=dOf(u);if(!du)return;var ok=true;tasks().forEach(function(t){if(typeof isNPV==='function'&&isNPV(t.k,u))return;if(!isDone(stOf(t.k,u))){ok=false;var pl=planOf(t.k,u);if(pl&&pl>last)last=pl;}});if(!ok&&diffDays(today(),du)<0)late++;});
+var tl=!!(last&&last>d2),c=p>=0.999?'var(--sB)':(tl||left<0)?'var(--red)':left<=3?'var(--soon)':'var(--accent)';
+return '<div class="row bgr"><div class="t"><b>'+r[0]+' · căn '+r[1]+'–'+r[2]+' · bàn giao '+(d1===d2?dm(d2):dm(d1)+' → '+dm(d2))+'</b><small>'+(p>=0.999?'Đã xong':((left>=0?'Còn '+left+' ngày':'Quá mốc cuối '+(-left)+' ngày')+(late?' · '+late+'/'+us.length+' căn quá mốc chưa xong':'')+(last?' · KH xong việc cuối '+dm(last)+(tl?' (trễ mốc)':''):'')))+'</small><div class="bgbar"><i style="width:'+Math.round(p*100)+'%;background:'+c+'"></i></div></div><div class="v mono" style="color:'+c+'">'+pct(p)+'</div></div>';}).join('');};
+try{if(window.S&&S.data)renderBG();}catch(e){}
 </script></body></html>
