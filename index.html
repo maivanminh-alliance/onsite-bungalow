@@ -22,16 +22,15 @@ try{if(window.S&&S.data)renderBG();}catch(e){}
 </script><style>
 #hmMx[hidden],#hmLeg[hidden],#hmUnits[hidden]{display:none!important}
 #hmTab{max-width:380px;margin-top:12px}
-#hmUnits{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
-#hmUnits .urow{grid-column-start:1;align-self:center;padding-left:4px;font-size:14px;font-weight:600;color:var(--sec);line-height:1.3}.urow small{display:block;font-size:12px;font-weight:400}
-#hmUnits .uleg{grid-column:1/-1;justify-content:flex-end;padding:0 4px;color:var(--sec);font-size:12px;display:flex;gap:12px}#hmUnits .uleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-.ut{border:0;border-radius:11px;padding:4px 8px;min-width:0;background:var(--card);color:var(--label);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ut b{display:block;font-size:18px;line-height:1.15}.ut span{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.ut .d,.uleg .d{color:var(--accent)}.ut .l{color:var(--sec)}.uleg i.d{background:var(--accent)}.uleg i.l{background:var(--sec)}
-.ut .ubar{height:4px;margin:3px 0 2px}.ut.full{background:var(--accent)}.ut.full,.ut.full .d,.ut.full .l{color:var(--accent-ink)}.ut.full .ubar{visibility:hidden}
-#hmBody.byU .kpis,#hmBody.byU #hmXls{display:none}#hmBody.byU .toolbar{flex-wrap:nowrap}#hmBody.byU #hmSt{flex:none;width:136px;min-width:0}#hmBody.byU #hmQ{min-width:0!important}#hmBody.byU #hmTab{margin-top:0}
-#hmUnits .rsum{padding:11px 14px;gap:3px}.rsum .rl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:600}.rsum .rl em{font-style:normal;white-space:nowrap}
-@media(max-width:600px){#hmUnits{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#hmUnits{display:block}#hmUnits[hidden]{display:none!important}#hmUnits small.rover{color:var(--red)}
+.dy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.dy button{border:0;border-radius:11px;padding:8px 2px;background:var(--card);color:var(--label);font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}.dy small{display:block;font-size:12.5px;font-weight:400;color:var(--sec)}
+.dy button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.dy button[aria-pressed=true] small{color:inherit}
+.ur{display:grid;grid-template-columns:72px 1fr 54px 58px;align-items:center;gap:10px;width:100%;padding:0 16px;min-height:50px;border:0;border-top:1px solid var(--sep);background:none;color:var(--label);font:inherit;text-align:left;font-variant-numeric:tabular-nums}
+button.ur{cursor:pointer}.ur b{font-size:17px}.ur small{display:block;font-size:11.5px;color:var(--sec)}.ur .n{text-align:right;font-size:17px;font-weight:600}.ur .d{color:var(--accent)}.ur .l{color:var(--sec)}
+.ur.hd{min-height:34px;border-top:0;font-size:12.5px;color:var(--sec)}.ur.hd span{text-align:right;white-space:nowrap}
+#hmBody.byU .kpis,#hmBody.byU .toolbar{display:none}#hmBody.byU #hmTab{margin:0 0 12px}
+#hmUnits .rsum{width:100%;padding:13px 16px;gap:3px}.rsum .rl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:600}.rsum .rl em{font-style:normal;white-space:nowrap}
 .rnum{display:flex;justify-content:space-between;gap:8px}.rnum span{font-size:12.5px;color:var(--sec)}.rnum em{display:block;font-style:normal;font-size:22px;font-weight:700;line-height:1.2;color:var(--label);font-variant-numeric:tabular-nums}.rnum span+span{text-align:right}
 #raiL .row .t small,.rst .t small{white-space:normal}.rover{color:var(--red)}#hmUnits .rsum{grid-column:1/-1}
 .rp{flex:none;min-width:66px;border:0;border-radius:9px;padding:9px 6px;font:inherit;font-size:12px;font-weight:600;background:var(--fill);color:var(--sec);cursor:pointer}
@@ -47,7 +46,7 @@ var tab=document.createElement('div');tab.className='seg';tab.id='hmTab';
 tab.innerHTML='<button type="button" data-t="item">Theo hạng mục</button><button type="button" data-t="unit">Rải theo căn</button>';
 var bar=$('hmSt').closest('.toolbar');bar.parentNode.insertBefore(tab,bar);
 var box=document.createElement('div');box.id='hmUnits';box.className='ucards';box.hidden=true;$('hmMx').parentNode.appendChild(box);
-S.hmTab=ls('bgl_hmtab')==='item'?'item':'unit';
+S.hmTab=ls('bgl_hmtab')==='item'?'item':'unit';S.hmDay=ls('bgl_hmday')||'';
 function parse(t){var o={};String(t||'').split(/[,;\s]+/).forEach(function(x){var m=x.match(/^(\d+)(?:[-–](\d+)|([TD]))?$/i);if(!m)return;var a=+m[1],b=m[2]?+m[2]:a,v=m[3]?(/t/i.test(m[3])?1:2):3;for(var i=Math.max(1,Math.min(a,b));i<=Math.max(a,b)&&i<=46;i++)o[i]=(o[i]||0)|v;});return o;}
 function text(o){var full=[],out=[];Object.keys(o).map(Number).forEach(function(u){if(o[u]===3)full.push(u);else if(o[u])out.push([u,u+(o[u]===1?'T':'D')]);});
   if(full.length)rng(full).replace(/–/g,'-').split(', ').forEach(function(s){out.push([parseInt(s,10),s]);});
@@ -68,14 +67,14 @@ function stockSheet(){var g=null,h='<h3>Hàng đã về, chưa rải</h3><div cl
     h+='<div class="row rst"><div class="t">'+esc(r[2])+'<small>Đã về '+fmtN(s.ct)+'/'+fmtN(r[5])+' '+esc(r[4])+' · đã rải '+(s.p?fmtN(s.x*s.p):s.x+'/'+s.X+' phòng')+'</small></div><div class="v">'+(!s.p?'–':l<0?'<b class="rover">vượt '+fmtN(-l)+'</b>':'<b>'+fmtN(l)+'</b>')+'</div></div>';});
   openSheet(h+(g!==null?'</div>':'')+'<div class="btns"><button class="btn plain" id="raiX">Đóng</button></div>');$('raiX').onclick=closeSheet;}
 function renderHMU(){
-  var items=hmFiltered(),sets=items.map(function(r){return parse(r[21]);}),h='',last=null,T={};
-  if(!items.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">Không có món phù hợp.</div>';return;}
-  range(1,46).forEach(function(u){
-    var d=rowOf(u),n=0,N=0;if(d!==last){if(last===null)h+='<div class="uleg"><span><i class="d"></i>Đã rải</span><span><i class="l"></i>Còn lại</span></div>';h+='<div class="urow">'+esc(d||'Khác')+'<small>@@'+d+'@@</small></div>';last=d;T[d]=[0,0];}
-    items.forEach(function(r,i){var c=count(r,sets[i],u);n+=c[0];N+=c[1];});T[d][0]+=n;T[d][1]+=N;
-    h+='<button type="button" class="ut'+(N&&n>=N?' full':'')+'" data-u="'+u+'" aria-label="Căn '+u+', đã rải '+n+', còn lại '+(N-n)+'"><b>'+u+'</b><div class="ubar"><i class="sD" style="width:'+(N?n/N*100:0)+'%"></i></div><span><span class="d">'+n+'</span><span class="l">'+(N-n)+'</span></span></button>';});
-  Object.keys(T).forEach(function(d){h=h.split('@@'+d+'@@').join('rải '+(T[d][1]?Math.floor(T[d][0]/T[d][1]*100):0)+'%');});
-  box.innerHTML=sumCard()+h;}
+  var items=hmData(),sets=items.map(function(r){return parse(r[21]);}),D=[],M={},h;
+  range(1,46).forEach(function(u){var d=rowOf(u)||'Khác',n=0,N=0;items.forEach(function(r,i){var c=count(r,sets[i],u);n+=c[0];N+=c[1];});
+    if(!M[d]){M[d]={n:0,N:0,u:[]};D.push(d);}M[d].n+=n;M[d].N+=N;M[d].u.push([u,n,N]);});
+  if(D.indexOf(S.hmDay)<0)S.hmDay=D[0];
+  h=sumCard()+'<div class="dy">'+D.map(function(d){var m=M[d];return'<button type="button" data-d="'+esc(d)+'" aria-pressed="'+(d===S.hmDay)+'">'+esc(d)+'<small>'+(m.N?Math.floor(m.n/m.N*100):0)+'%</small></button>';}).join('')+'</div><div class="list"><div class="ur hd"><i></i><i></i><span>Đã rải</span><span>Còn lại</span></div>';
+  M[S.hmDay].u.forEach(function(x){var u=x[0],n=x[1],N=x[2];
+    h+='<button type="button" class="ur" data-u="'+u+'"><span><b>Căn '+u+'</b>'+(uf(u)<1?'<small>chỉ TWIN</small>':'')+'</span><span class="ubar"><i class="'+(N&&n>=N?'sB':'sD')+'" style="width:'+(N?n/N*100:0)+'%"></i></span><span class="n d">'+n+'</span><span class="n l">'+(N-n)+'</span></button>';});
+  box.innerHTML=h+'</div>';}
 function sheet(u){
   var items=hmData(),was={},now={},rooms=[],g=null,h,L='',st={};
   items.forEach(function(r){
@@ -117,7 +116,7 @@ renderHM=function(){
   var x=_r.apply(this,arguments);if(unit&&mtOk())renderHMU();return x;};
 $('hmSt').onchange=function(){renderHM();};$('hmQ').oninput=function(){renderHM();};
 tab.onclick=function(e){var b=e.target.closest('button');if(!b)return;S.hmTab=b.dataset.t;ls('bgl_hmtab',S.hmTab);renderHM();};
-box.onclick=function(e){var b=e.target.closest('.ucard,.ut');if(!b)return;if(b.dataset.sum)stockSheet();else sheet(+b.dataset.u);};
+box.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.d){S.hmDay=b.dataset.d;ls('bgl_hmday',S.hmDay);renderHMU();return;}if(b.dataset.sum)stockSheet();else sheet(+b.dataset.u);};
 if(S.data&&S.view==='hm')renderHM();
 })();
 </script><script>
