@@ -74,16 +74,14 @@ function stockSheet(){var g=null,h='<h3>Hàng đã về, chưa rải</h3><div cl
 var back=null,NX='Đã sửa xong';
 function errs(u,c){return dfRows().filter(function(d){return(!c||d[3]===c)&&hmUnits(d[6]).indexOf(u)>=0;});}
 function openErr(u,c){return errs(u,c).filter(function(d){return d[16]!==NX;}).length;}
-function errNew(u,c,on){var r=hmRow(c),sl=slots(c,u),rm=on.length===1&&sl.length>1?on.slice():[],nt;dfForm(null);
+function errNew(u,c,on){var rm=[],sl=[];dfForm(null);
   $('dfIt').value=c;$('dfIt').onchange();document.querySelector('#dfU [data-u="'+u+'"]').click();
-  document.querySelector('#sheet h3').textContent='Lỗi: '+r[2];document.querySelector('#sheet h3').insertAdjacentHTML('afterend','<div class="sub">Căn '+u+'</div>');
-  var hide=function(e){if(e)e.style.display='none';};hide($('dfIt').closest('.field'));
-  ['dfU','dfLl','dfStS'].forEach(function(id){var e=$(id),b=id==='dfU'?e.parentNode:e;hide(b);hide(b.previousElementSibling);});hide($('dfTotal'));
-  if(sl.length>1){$('dfTpW').insertAdjacentHTML('beforebegin','<div class="field" id="raiRm"><span>Phòng</span><span>'+sl.map(function(s){return'<button type="button" class="dchip sm" data-r="'+s+'">'+RN[s]+'</button> ';}).join('')+'</span></div>');
-    var pr=function(){[].forEach.call($('raiRm').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',rm.indexOf(b.dataset.r)>=0);});};pr();
-    $('raiRm').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=rm.indexOf(b.dataset.r);if(i>=0)rm.splice(i,1);else rm.push(b.dataset.r);pr();};}
-  else rm=sl[0]==='C'?[]:sl.slice();
-  var sv=$('dfSave').onclick;$('dfSave').onclick=function(){if(sl.length>1&&!rm.length){toast('Chọn phòng bị lỗi');return;}
+  $('dfTpW').insertAdjacentHTML('beforebegin','<div class="field" id="raiRm"></div>');
+  var pr=function(){$('raiRm').style.display=sl.length>1?'':'none';$('raiRm').innerHTML='<span>Phòng</span><span>'+sl.map(function(s){return'<button type="button" class="dchip sm" data-r="'+s+'" aria-pressed="'+(rm.indexOf(s)>=0)+'">'+RN[s]+'</button> ';}).join('')+'</span>';};
+  var room=function(k,pre){sl=k?slots(k,u):[];rm=sl.length>1?(pre.length===1?pre.slice():[]):sl[0]==='C'?[]:sl.slice();pr();};room(c,on);
+  $('raiRm').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=rm.indexOf(b.dataset.r);if(i>=0)rm.splice(i,1);else rm.push(b.dataset.r);pr();};
+  var ic=$('dfIt').onchange;$('dfIt').onchange=function(){ic.call(this);room(this.value,[]);};
+  var sv=$('dfSave').onclick;$('dfSave').onclick=function(){if(sl.length>1&&!rm.length){toast('Chọn phòng bị lỗi');$('raiRm').scrollIntoView({block:'center'});return;}
     var n=$('dfNote'),t=n.value;if(rm.length)n.value='Phòng '+sl.filter(function(s){return rm.indexOf(s)>=0;}).map(function(s){return RN[s];}).join(' + ')+(t.trim()?' · '+t.trim():'');sv.call(this);if($('dfNote')===n)n.value=t;};}
 function errSheet(u,c,on){var L=errs(u,c);if(!L.length){errNew(u,c,on);return;}
   openSheet('<h3>Lỗi: '+esc(hmRow(c)[2])+'</h3><div class="sub">Căn '+u+'</div><div class="list" id="raiE">'+L.map(function(d){return'<button type="button" class="ur er" data-id="'+esc(d[0])+'"><span>'+esc(d[7]||'Lỗi')+'<small>'+dm(String(d[1]).slice(0,10))+(d[18]?' · '+esc(d[18]):'')+'</small></span><b class="'+(d[16]===NX?'':'rover')+'">'+esc(d[16])+' ›</b></button>';}).join('')+'</div><div class="btns"><button class="btn plain" id="raiX">Quay lại</button><button class="btn primary" id="raiN2">Ghi lỗi mới</button></div>');
