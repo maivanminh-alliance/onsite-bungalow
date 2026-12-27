@@ -40,7 +40,7 @@ button.ur{cursor:pointer}.ur b{font-size:17px}.ur small{display:block;font-size:
 /* 27/12/2026: Hàng nhà máy – rải hàng THEO CĂN. Mỗi căn 2 phòng TWIN + DOUBLE, căn ½ (24) chỉ có TWIN.
    Ghi trong cột "Căn đã rải hàng": 12 = xong cả căn, 12T = mới phòng TWIN, 12D = mới phòng DOUBLE */
 (function(){
-var ONLY={'DA26036-0138':'D','DA26036-0139':'T','DA26036-0156':'C'}; /* HB-01: DOUBLE, HB-02: TWIN, D-03 cửa thông phòng: chung cả căn, chỉ Dãy 3 + Dãy 4 (căn 17–30, trừ căn 24 có 1 phòng) */
+var ONLY={'DA26036-0138':'D','DA26036-0139':'T','DA26036-0156':'C','DA26036-0146':'C'}; /* HB-01: DOUBLE, HB-02: TWIN, D-03 cửa thông phòng và vách ốp đầu cửa D-03: chung cả căn, chỉ Dãy 3 + Dãy 4 (căn 17–30, trừ căn 24 có 1 phòng) */
 var RN={T:'TWIN',D:'DOUBLE',C:'Cả căn'};
 var tab=document.createElement('div');tab.className='seg';tab.id='hmTab';
 tab.innerHTML='<button type="button" data-t="item">Theo hạng mục</button><button type="button" data-t="unit">Rải theo căn</button>';
@@ -56,15 +56,15 @@ function bit(c,u,s){return slots(c,u).length<2?3:s==='T'?1:2;}
 function count(r,o,u){var d=0,sl=slots(r[1],u);sl.forEach(function(s){if((o[u]||0)&bit(r[1],u,s))d++;});return[d,sl.length];}
 /* Hàng về công trình (phiếu GH) trừ số đã rải = còn chưa rải. Món tính m2/md không quy ra số phòng được nên không tính tồn */
 function stock(r){var o=parse(r[21]),x=0,X=0;range(1,46).forEach(function(v){var c=count(r,o,v);x+=c[0];X+=c[1];});var k=ONLY[r[1]]==='C',p=k?1:X?hmNum(r[5])/X:0;
-  if(p<1||p%1||/^(m2|m²|md|m|lot)$/i.test(String(r[4]).trim()))p=0;return{x:x,X:X,p:p,q:k?X:r[5],ct:hmCT(r).ct};}
+  if(p<1||p%1||/^(m2|m²|md|m|lot)$/i.test(String(r[4]).trim()))p=0;return{x:x,X:X,p:p,q:k&&p?X:r[5],w:k?' căn':' phòng',ct:hmCT(r).ct};}
 function left(s,d){return s.ct-(s.x+(d||0))*s.p;}
-function stTxt(r,s,d){d=d||0;var h='Đã về '+fmtN(s.ct)+(s.p?'':' '+esc(r[4]))+' · đã rải ';if(!s.p)return h+(s.x+d)+'/'+s.X+' phòng';
+function stTxt(r,s,d){d=d||0;var h='Đã về '+fmtN(s.ct)+(s.p?'':' '+esc(r[4]))+' · đã rải ';if(!s.p)return h+(s.x+d)+'/'+s.X+s.w;
   var l=left(s,d);return h+fmtN((s.x+d)*s.p)+' · '+(l<0?'<b class="rover">rải vượt '+fmtN(-l)+'</b>':'<b>chưa rải '+fmtN(l)+'</b>');}
 function sumCard(){var n=0,k=0,v=0;hmData().forEach(function(r){var s=stock(r),l=left(s);if(!s.p)return;if(l>0){n+=l;k++;}if(l<0)v++;});
   return'<button type="button" class="ucard rsum" data-sum="1"><span class="rl"><span>Hàng đã về, chưa rải</span><em>'+fmtN(n)+' món ›</em></span>'+(v?'<small class="rover">'+v+' loại rải vượt số đã về</small>':'')+'</button>';}
 function stockSheet(){var g=null,h='<h3>Hàng đã về, chưa rải</h3><div class="sub"></div>';
   hmData().forEach(function(r){var s=stock(r),l=left(s);if(r[3]!==g){if(g!==null)h+='</div>';h+='<div class="section-h">'+esc(r[3]||'Khác')+'</div><div class="list">';g=r[3];}
-    h+='<div class="row rst"><div class="t">'+esc(r[2])+'<small>Đã về '+fmtN(s.ct)+'/'+fmtN(s.q)+' '+esc(r[4])+' · đã rải '+(s.p?fmtN(s.x*s.p):s.x+'/'+s.X+' phòng')+'</small></div><div class="v">'+(!s.p?'–':l<0?'<b class="rover">vượt '+fmtN(-l)+'</b>':'<b>'+fmtN(l)+'</b>')+'</div></div>';});
+    h+='<div class="row rst"><div class="t">'+esc(r[2])+'<small>Đã về '+fmtN(s.ct)+'/'+fmtN(s.q)+' '+esc(r[4])+' · đã rải '+(s.p?fmtN(s.x*s.p):s.x+'/'+s.X+s.w)+'</small></div><div class="v">'+(!s.p?'–':l<0?'<b class="rover">vượt '+fmtN(-l)+'</b>':'<b>'+fmtN(l)+'</b>')+'</div></div>';});
   openSheet(h+(g!==null?'</div>':'')+'<div class="btns"><button class="btn plain" id="raiX">Đóng</button></div>');$('raiX').onclick=closeSheet;}
 function renderHMU(){
   var items=hmData(),sets=items.map(function(r){return parse(r[21]);}),D=[],M={},h;
