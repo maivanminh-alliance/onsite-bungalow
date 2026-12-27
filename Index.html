@@ -23,9 +23,9 @@ try{if(window.S&&S.data)renderBG();}catch(e){}
 #hmMx[hidden],#hmLeg[hidden],#hmUnits[hidden]{display:none!important}
 #hmTab{max-width:380px;margin-top:12px}
 #hmUnits{display:block}#hmUnits[hidden]{display:none!important}#hmUnits small.rover{color:var(--red)}
-.dy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
-.dy button{border:0;border-radius:11px;padding:8px 2px;background:var(--card);color:var(--label);font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}.dy small{display:block;font-size:12.5px;font-weight:400;color:var(--sec)}
-.dy button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.dy button[aria-pressed=true] small{color:inherit}
+.hmdy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.hmdy button{border:0;border-radius:11px;padding:8px 2px;background:var(--card);color:var(--label);font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}.hmdy small{display:block;font-size:12.5px;font-weight:400;color:var(--sec)}
+.hmdy button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.hmdy button[aria-pressed=true] small{color:inherit}
 .ur{display:grid;grid-template-columns:72px 1fr 54px 58px;align-items:center;gap:10px;width:100%;padding:0 16px;min-height:50px;border:0;border-top:1px solid var(--sep);background:none;color:var(--label);font:inherit;text-align:left;font-variant-numeric:tabular-nums}
 button.ur{cursor:pointer}.ur b{font-size:17px}.ur small{display:block;font-size:11.5px;color:var(--sec)}.ur .n{text-align:right;font-size:17px;font-weight:600}.ur .d{color:var(--accent)}.ur .l{color:var(--sec)}
 .ur.er{grid-template-columns:1fr auto;font-size:15px;padding-top:8px;padding-bottom:8px}.ur.er b{font-size:13px}.ur.er:first-child{border-top:0}
@@ -95,7 +95,7 @@ function renderHMU(){
   range(1,46).forEach(function(u){var d=rowOf(u)||'Khác',n=0,N=0;items.forEach(function(r,i){var c=count(r,sets[i],u);n+=c[0];N+=c[1];});
     if(!M[d]){M[d]={n:0,N:0,u:[]};D.push(d);}M[d].n+=n;M[d].N+=N;M[d].u.push([u,n,N]);});
   if(D.indexOf(S.hmDay)<0)S.hmDay=D[0];
-  h=sumCard()+'<div class="dy">'+D.map(function(d){var m=M[d];return'<button type="button" data-d="'+esc(d)+'" aria-pressed="'+(d===S.hmDay)+'">'+esc(d)+'<small>'+(m.N?Math.floor(m.n/m.N*100):0)+'%</small></button>';}).join('')+'</div><div class="list"><div class="ur hd"><i></i><i></i><span>Đã rải</span><span>Còn lại</span></div>';
+  h=sumCard()+'<div class="hmdy">'+D.map(function(d){var m=M[d];return'<button type="button" data-d="'+esc(d)+'" aria-pressed="'+(d===S.hmDay)+'">'+esc(d)+'<small>'+(m.N?Math.floor(m.n/m.N*100):0)+'%</small></button>';}).join('')+'</div><div class="list"><div class="ur hd"><i></i><i></i><span>Đã rải</span><span>Còn lại</span></div>';
   M[S.hmDay].u.forEach(function(x){var u=x[0],n=x[1],N=x[2];
     h+='<button type="button" class="ur" data-u="'+u+'"><span><b>Căn '+u+'</b>'+(uf(u)<1?'<small>chỉ TWIN</small>':'')+(openErr(u)?'<small class="rover">'+openErr(u)+' lỗi</small>':'')+'</span><span class="ubar"><i class="'+(N&&n>=N?'sB':'sD')+'" style="width:'+(N?n/N*100:0)+'%"></i></span><span class="n d">'+n+'</span><span class="n l">'+(N-n)+'</span></button>';});
   box.innerHTML=h+'</div>';}
