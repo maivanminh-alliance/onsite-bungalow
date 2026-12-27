@@ -28,6 +28,7 @@ try{if(window.S&&S.data)renderBG();}catch(e){}
 .dy button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.dy button[aria-pressed=true] small{color:inherit}
 .ur{display:grid;grid-template-columns:72px 1fr 54px 58px;align-items:center;gap:10px;width:100%;padding:0 16px;min-height:50px;border:0;border-top:1px solid var(--sep);background:none;color:var(--label);font:inherit;text-align:left;font-variant-numeric:tabular-nums}
 button.ur{cursor:pointer}.ur b{font-size:17px}.ur small{display:block;font-size:11.5px;color:var(--sec)}.ur .n{text-align:right;font-size:17px;font-weight:600}.ur .d{color:var(--accent)}.ur .l{color:var(--sec)}
+.ur.er{grid-template-columns:1fr auto;font-size:15px;padding-top:8px;padding-bottom:8px}.ur.er b{font-size:13px}.ur.er:first-child{border-top:0}
 .ur.hd{min-height:34px;border-top:0;font-size:12.5px;color:var(--sec)}.ur.hd span{text-align:right;white-space:nowrap}
 #hmBody.byU .kpis,#hmBody.byU .toolbar{display:none}#hmBody.byU #hmTab{margin:0 0 12px}
 #hmUnits .rsum{width:100%;padding:13px 16px;gap:3px}.rsum .rl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:600}.rsum .rl em{font-style:normal;white-space:nowrap}
@@ -35,6 +36,8 @@ button.ur{cursor:pointer}.ur b{font-size:17px}.ur small{display:block;font-size:
 #raiL .row .t small,.rst .t small{white-space:normal}.rover{color:var(--red)}#hmUnits .rsum{grid-column:1/-1}
 .rp{flex:none;min-width:66px;border:0;border-radius:9px;padding:9px 6px;font:inherit;font-size:12px;font-weight:600;background:var(--fill);color:var(--sec);cursor:pointer}
 .rp[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.rl1{flex:none;border:1.5px solid var(--sep);border-radius:9px;padding:8px 7px;background:none;color:var(--sec);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.rl1.on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+#raiL .row{gap:6px}
 .rq{display:flex;gap:8px;margin:0 0 4px}.rq .btn{flex:1;font-size:14px;padding-left:4px;padding-right:4px}
 </style><script>
 /* 27/12/2026: Hàng nhà máy – rải hàng THEO CĂN. Mỗi căn 2 phòng TWIN + DOUBLE, căn ½ (24) chỉ có TWIN.
@@ -66,6 +69,27 @@ function stockSheet(){var g=null,h='<h3>Hàng đã về, chưa rải</h3><div cl
   hmData().forEach(function(r){var s=stock(r),l=left(s);if(r[3]!==g){if(g!==null)h+='</div>';h+='<div class="section-h">'+esc(r[3]||'Khác')+'</div><div class="list">';g=r[3];}
     h+='<div class="row rst"><div class="t">'+esc(r[2])+'<small>Đã về '+fmtN(s.ct)+'/'+fmtN(s.q)+' '+esc(r[4])+' · đã rải '+(s.p?fmtN(s.x*s.p):s.x+'/'+s.X+s.w)+'</small></div><div class="v">'+(!s.p?'–':l<0?'<b class="rover">vượt '+fmtN(-l)+'</b>':'<b>'+fmtN(l)+'</b>')+'</div></div>';});
   openSheet(h+(g!==null?'</div>':'')+'<div class="btns"><button class="btn plain" id="raiX">Đóng</button></div>');$('raiX').onclick=closeSheet;}
+/* Lỗi hàng khui ra khi rải: dùng chung dữ liệu với mục Defect */
+var back=null,NX='Đã sửa xong';
+function errs(u,c){return dfRows().filter(function(d){return(!c||d[3]===c)&&hmUnits(d[6]).indexOf(u)>=0;});}
+function openErr(u,c){return errs(u,c).filter(function(d){return d[16]!==NX;}).length;}
+function errNew(u,c,on){var r=hmRow(c),sl=slots(c,u),rm=on.length===1&&sl.length>1?on.slice():[],nt;dfForm(null);
+  $('dfIt').value=c;$('dfIt').onchange();document.querySelector('#dfU [data-u="'+u+'"]').click();
+  document.querySelector('#sheet h3').textContent='Lỗi: '+r[2];document.querySelector('#sheet h3').insertAdjacentHTML('afterend','<div class="sub">Căn '+u+'</div>');
+  var hide=function(e){if(e)e.style.display='none';};hide($('dfIt').closest('.field'));
+  ['dfU','dfLl','dfStS'].forEach(function(id){var e=$(id),b=id==='dfU'?e.parentNode:e;hide(b);hide(b.previousElementSibling);});hide($('dfTotal'));
+  if(sl.length>1){$('dfTpW').insertAdjacentHTML('beforebegin','<div class="field" id="raiRm"><span>Phòng</span><span>'+sl.map(function(s){return'<button type="button" class="dchip sm" data-r="'+s+'">'+RN[s]+'</button> ';}).join('')+'</span></div>');
+    var pr=function(){[].forEach.call($('raiRm').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',rm.indexOf(b.dataset.r)>=0);});};pr();
+    $('raiRm').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=rm.indexOf(b.dataset.r);if(i>=0)rm.splice(i,1);else rm.push(b.dataset.r);pr();};}
+  else rm=sl[0]==='C'?[]:sl.slice();
+  var sv=$('dfSave').onclick;$('dfSave').onclick=function(){if(sl.length>1&&!rm.length){toast('Chọn phòng bị lỗi');return;}
+    var n=$('dfNote'),t=n.value;if(rm.length)n.value='Phòng '+sl.filter(function(s){return rm.indexOf(s)>=0;}).map(function(s){return RN[s];}).join(' + ')+(t.trim()?' · '+t.trim():'');sv.call(this);if($('dfNote')===n)n.value=t;};}
+function errSheet(u,c,on){var L=errs(u,c);if(!L.length){errNew(u,c,on);return;}
+  openSheet('<h3>Lỗi: '+esc(hmRow(c)[2])+'</h3><div class="sub">Căn '+u+'</div><div class="list" id="raiE">'+L.map(function(d){return'<button type="button" class="ur er" data-id="'+esc(d[0])+'"><span>'+esc(d[7]||'Lỗi')+'<small>'+dm(String(d[1]).slice(0,10))+(d[18]?' · '+esc(d[18]):'')+'</small></span><b class="'+(d[16]===NX?'':'rover')+'">'+esc(d[16])+' ›</b></button>';}).join('')+'</div><div class="btns"><button class="btn plain" id="raiX">Quay lại</button><button class="btn primary" id="raiN2">Ghi lỗi mới</button></div>');
+  $('raiE').onclick=function(e){var b=e.target.closest('button');if(b)dfView(b.dataset.id);};$('raiX').onclick=closeSheet;$('raiN2').onclick=function(){errNew(u,c,on);};}
+/* Đóng / lưu / xoá lỗi xong thì về lại căn đang rải, giữ nguyên các món đang chọn dở */
+var _cs=closeSheet;closeSheet=function(){_cs.apply(this,arguments);if(back)setTimeout(function(){var b=back;if(!b)return;back=null;if(S.view!=='hm')return;renderHMU();sheet(b.u,b.now);$('sheet').scrollTop=b.y;},0);};
+$('sheetBg').addEventListener('click',function(){back=null;if(S.view==='hm'&&S.hmTab==='unit')renderHMU();});
 function renderHMU(){
   var items=hmData(),sets=items.map(function(r){return parse(r[21]);}),D=[],M={},h;
   range(1,46).forEach(function(u){var d=rowOf(u)||'Khác',n=0,N=0;items.forEach(function(r,i){var c=count(r,sets[i],u);n+=c[0];N+=c[1];});
@@ -73,15 +97,15 @@ function renderHMU(){
   if(D.indexOf(S.hmDay)<0)S.hmDay=D[0];
   h=sumCard()+'<div class="dy">'+D.map(function(d){var m=M[d];return'<button type="button" data-d="'+esc(d)+'" aria-pressed="'+(d===S.hmDay)+'">'+esc(d)+'<small>'+(m.N?Math.floor(m.n/m.N*100):0)+'%</small></button>';}).join('')+'</div><div class="list"><div class="ur hd"><i></i><i></i><span>Đã rải</span><span>Còn lại</span></div>';
   M[S.hmDay].u.forEach(function(x){var u=x[0],n=x[1],N=x[2];
-    h+='<button type="button" class="ur" data-u="'+u+'"><span><b>Căn '+u+'</b>'+(uf(u)<1?'<small>chỉ TWIN</small>':'')+'</span><span class="ubar"><i class="'+(N&&n>=N?'sB':'sD')+'" style="width:'+(N?n/N*100:0)+'%"></i></span><span class="n d">'+n+'</span><span class="n l">'+(N-n)+'</span></button>';});
+    h+='<button type="button" class="ur" data-u="'+u+'"><span><b>Căn '+u+'</b>'+(uf(u)<1?'<small>chỉ TWIN</small>':'')+(openErr(u)?'<small class="rover">'+openErr(u)+' lỗi</small>':'')+'</span><span class="ubar"><i class="'+(N&&n>=N?'sB':'sD')+'" style="width:'+(N?n/N*100:0)+'%"></i></span><span class="n d">'+n+'</span><span class="n l">'+(N-n)+'</span></button>';});
   box.innerHTML=h+'</div>';}
-function sheet(u){
+function sheet(u,keepNow){
   var items=hmData(),was={},now={},rooms=[],g=null,h,L='',st={};
   items.forEach(function(r){
     var o=parse(r[21]),sl=slots(r[1],u);if(!sl.length)return;st[r[1]]=[r,stock(r)];
     if(r[3]!==g){if(g!==null)L+='</div>';L+='<div class="section-h">'+esc(r[3]||'Khác')+'</div><div class="list">';g=r[3];}
-    L+='<div class="row"><div class="t">'+esc(r[2])+'<small data-s="'+esc(r[1])+'"></small></div>'+sl.map(function(s){var k=r[1]+'|'+s;was[k]=now[k]=!!((o[u]||0)&bit(r[1],u,s));if(rooms.indexOf(s)<0)rooms.push(s);return'<button type="button" class="rp" data-k="'+esc(k)+'">'+RN[s]+'</button>';}).join('')+'</div>';});
-  if(g!==null)L+='</div>';
+    L+='<div class="row"><div class="t">'+esc(r[2])+'<small data-s="'+esc(r[1])+'"></small></div>'+sl.map(function(s){var k=r[1]+'|'+s;was[k]=now[k]=!!((o[u]||0)&bit(r[1],u,s));if(rooms.indexOf(s)<0)rooms.push(s);return'<button type="button" class="rp" data-k="'+esc(k)+'">'+RN[s]+'</button>';}).join('')+'<button type="button" class="rl1'+(openErr(u,r[1])?' on':'')+'" data-e="'+esc(r[1])+'">'+(openErr(u,r[1])?openErr(u,r[1])+' lỗi':'Lỗi')+'</button></div>';});
+  if(g!==null)L+='</div>';if(keepNow)Object.keys(now).forEach(function(k){if(k in keepNow)now[k]=keepNow[k];});
   rooms=['T','D','C'].filter(function(s){return rooms.indexOf(s)>=0;});
   h='<h3>Căn '+u+'</h3><div class="sub">'+esc(rowOf(u))+(uf(u)<1?' · chỉ có phòng TWIN':'')+' · <b id="raiN"></b><br><span id="raiR"></span></div><div class="rq">'+rooms.filter(function(s){return s!=='C';}).map(function(s){return'<button type="button" class="btn plain" data-all="'+s+'">Đủ '+RN[s]+'</button>';}).join('')+'<button type="button" class="btn plain" data-all="">Bỏ chọn</button></div><div id="raiL">'+L+'</div><div class="btns"><button class="btn plain" id="raiX">Đóng</button><button class="btn primary" id="raiS">Lưu</button></div>';
   openSheet(h);
@@ -91,7 +115,7 @@ function sheet(u){
     $('raiN').textContent='đã rải '+on.length+' · còn lại '+(K.length-on.length);
     $('raiR').textContent=rooms.map(function(s){var f=function(k){return k.split('|')[1]===s;};return RN[s]+' '+on.filter(f).length+'/'+K.filter(f).length;}).join(' · ');};
   paint();
-  $('raiL').onclick=function(e){var b=e.target.closest('.rp');if(!b)return;now[b.dataset.k]=!now[b.dataset.k];paint();};
+  $('raiL').onclick=function(e){var x=e.target.closest('.rl1');if(x){var c=x.dataset.e;back={u:u,now:now,y:$('sheet').scrollTop};errSheet(u,c,slots(c,u).filter(function(s){return now[c+'|'+s];}));return;}var b=e.target.closest('.rp');if(!b)return;now[b.dataset.k]=!now[b.dataset.k];paint();};
   document.querySelector('#sheet .rq').onclick=function(e){var b=e.target.closest('button');if(!b)return;var s=b.dataset.all;Object.keys(now).forEach(function(k){if(!s)now[k]=false;else if(k.split('|')[1]===s)now[k]=true;});paint();};
   $('raiX').onclick=closeSheet;
   $('raiS').onclick=function(){
